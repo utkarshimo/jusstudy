@@ -5,15 +5,17 @@ export function isHardware(category: typeof projectCategoryValues[number]) {
 	return category === "PCB Design" || category === "CAD"
 }
 
+const projectUrlSchema = z.url({ protocol: /^https?$/i })
+
 export const projectSchema = z.object({
 	id: z.uuid(),
 	createdAt: z.date(),
 	name: z.string().nonempty().max(128),
 	description: z.string().max(512).nullable(),
-	demoLink: z.url().nullable(),
-	repository: z.url(),
-	readmeLink: z.url().nullable(),
-	banner: z.url().nullable(),
+	demoLink: projectUrlSchema.nullable(),
+	repository: projectUrlSchema,
+	readmeLink: projectUrlSchema.nullable(),
+	banner: projectUrlSchema.nullable(),
 	category: z.enum(projectCategoryValues),
 	totalTime: z.number().nonnegative(),
 	creatorId: z.string().nonempty()
@@ -42,7 +44,7 @@ export const NewProjectRequestSchema = projectSchema.omit({
 	readmeLink: true,
 	banner: true,
 }).extend({
-	demoLink: z.url().optional()
+	demoLink: projectUrlSchema.optional()
 })
 
 export const NewProjectResponseSchema = z.object({
